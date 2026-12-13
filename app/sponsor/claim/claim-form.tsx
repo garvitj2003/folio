@@ -36,7 +36,7 @@ type ClaimedSeat = {
 };
 
 const X_HANDLE = socialsConfig.find((social) => social.id === "x");
-const X_URL = X_HANDLE?.href ?? "https://x.com/AdiKodez";
+const X_URL = X_HANDLE?.href ?? "https://x.com/GarvitXalt";
 const MAX_LOGO_BYTES = 512 * 1024;
 const ACCEPTED_LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const CHECKOUT_HREF = "/api/sponsor-checkout";

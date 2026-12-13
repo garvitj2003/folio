@@ -16,14 +16,14 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    title: "sponsor — aditya ojha",
+    title: `sponsor | ${siteConfig.meta.shortTitle.toLowerCase()}`,
     description: PAGE_DESCRIPTION,
     url: PAGE_URL,
     siteName: siteConfig.meta.shortTitle,
   },
   twitter: {
     card: "summary_large_image",
-    title: "sponsor — aditya ojha",
+    title: `sponsor | ${siteConfig.meta.shortTitle.toLowerCase()}`,
     description: PAGE_DESCRIPTION,
   },
 };

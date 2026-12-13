@@ -14,20 +14,49 @@ import TSIcon from "@/public/stacks/ts";
 import JSIcon from "@/public/stacks/js";
 import type { ComponentType } from "react";
 import { BsClaude } from "react-icons/bs";
-import { SiReactquery } from "react-icons/si";
+import { FaAws, FaDatabase } from "react-icons/fa";
+import {
+  SiCloudflareworkers,
+  SiDocker,
+  SiExpress,
+  SiFastapi,
+  SiFramer,
+  SiGit,
+  SiHono,
+  SiMongodb,
+  SiNodedotjs,
+  SiPostgresql,
+  SiPython,
+  SiReactquery,
+  SiSocketdotio,
+} from "react-icons/si";
 
 const skillIconMap: Record<SkillIcon, ComponentType<{ size: string }>> = {
   nextjs: NextjsIcon,
   react: ReactIcon,
   typescript: TSIcon,
   javascript: JSIcon,
+  python: SiPython,
+  sql: FaDatabase,
   tailwind: TailwindIcon,
+  framer: SiFramer,
+  nodejs: SiNodedotjs,
+  hono: SiHono,
+  express: SiExpress,
+  fastapi: SiFastapi,
+  postgresql: SiPostgresql,
+  mongodb: SiMongodb,
+  prisma: PrismaIcon,
+  aws: FaAws,
+  cloudflare: SiCloudflareworkers,
+  docker: SiDocker,
+  git: SiGit,
+  socketio: SiSocketdotio,
   shadcn: ShadcnIcon,
   "better-auth": AuthIcon,
   "ai-sdk": AiSdk,
   claude: BsClaude,
   tanstack: SiReactquery,
-  prisma: PrismaIcon,
   trpc: TrpcIcon,
   cursor: CursorIcon,
 };

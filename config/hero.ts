@@ -2,12 +2,12 @@ import { PeaceHandSticker } from "@/components/shared/site-sticker";
 import type { HeroConfig } from "@/config/types";
 
 export const heroConfig: HeroConfig = {
-  greeting: "Aditya Ojha",
+  greeting: "Garvit Jain",
   waveEmoji: PeaceHandSticker,
   headlineBefore: "I build",
-  highlightedPhrases: ["software", "public"],
+  highlightedPhrases: ["software", "production"],
   headlineAfter: ".",
   description:
-    "Most days, I'm turning rough ideas into software people use, figuring out the messy parts, and sharing what I learn along the way.",
-  descriptionHighlight: "sharing",
+    "Full-stack developer building production apps from the ground up, from government workflow systems and client platforms to open-source developer tools.",
+  descriptionHighlight: "production apps",
 };

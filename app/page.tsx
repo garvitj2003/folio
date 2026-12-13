@@ -4,6 +4,7 @@ import { Bookmarks } from "@/components/landing/bookmarks";
 import { Bookshelf } from "@/components/landing/bookshelf";
 import { Certifications } from "@/components/landing/certifications";
 import { ComponentHighlights } from "@/components/landing/component-highlights";
+import { Experience } from "@/components/landing/experience";
 import { Footer } from "@/components/landing/footer";
 import { GitHubSection } from "@/components/landing/github-section";
 import { Hero } from "@/components/landing/hero";
@@ -75,6 +76,7 @@ const staticSections: Partial<
       title={projectsSectionConfig.title}
     />
   ),
+  experience: () => <Experience />,
   components: () => <ComponentHighlights />,
   bookmarks: () => <Bookmarks />,
   bookshelf: () => <Bookshelf books={getEnabledBooks()} />,

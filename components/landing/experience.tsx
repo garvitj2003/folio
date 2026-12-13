@@ -1,7 +1,5 @@
-"use client";
-
 import { experienceConfig, experienceSectionConfig } from "@/config/experience";
-import { motion } from "motion/react";
+import { cn } from "@/lib/utils";
 
 const enabledExperience = experienceConfig
   .filter((item) => item.enabled !== false)
@@ -13,32 +11,37 @@ export function Experience() {
   }
 
   return (
-    <section className="border-t border-dashed pt-6">
-      <h2 className="section-heading mb-3">{experienceSectionConfig.title}</h2>
-      <div className="px-6 space-y-4">
-        {enabledExperience.map((item, idx) => (
-          <motion.article
+    <section className="cv-auto no-js-visible border-t border-dashed pt-6">
+      <h2 className="section-heading mb-2">{experienceSectionConfig.title}</h2>
+      <div>
+        {enabledExperience.map((item, index) => (
+          <article
             key={item.id}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.2, delay: idx * 0.05 }}
-            className="border border-dashed p-4"
+            className={cn(
+              "px-6 py-4",
+              index < enabledExperience.length - 1 && "border-b",
+            )}
           >
-            <h3 className="text-base font-semibold">{item.role}</h3>
-            <p className="text-sm text-muted-foreground">
-              {item.company} ·{" "}
-              <span className="font-mono text-xs">{item.period}</span>
-            </p>
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <div>
+                <h3 className="text-sm font-medium text-foreground">
+                  {item.role}
+                </h3>
+                <p className="text-xs text-muted-foreground">{item.company}</p>
+              </div>
+              <span className="font-mono text-xs text-muted-foreground">
+                {item.period}
+              </span>
+            </div>
             <p className="mt-2 text-sm text-muted-foreground">{item.summary}</p>
             {item.highlights?.length ? (
-              <ul className="mt-2 list-disc pl-4 text-sm text-muted-foreground space-y-1">
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-muted-foreground">
                 {item.highlights.map((highlight) => (
                   <li key={highlight}>{highlight}</li>
                 ))}
               </ul>
             ) : null}
-          </motion.article>
+          </article>
         ))}
       </div>
     </section>

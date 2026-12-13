@@ -53,7 +53,7 @@ export async function generateMetadata({
     openGraph: {
       type: "article",
       url,
-      title: `${component.title} — aditya ojha`,
+      title: `${component.title} | ${siteConfig.meta.shortTitle.toLowerCase()}`,
       description: component.description,
       siteName: siteConfig.meta.shortTitle,
     },

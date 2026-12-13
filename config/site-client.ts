@@ -5,27 +5,27 @@ import type {
   TrazoColophonConfig,
 } from "@/config/types";
 
-export const siteUrl = "https://akoder.xyz";
+export const siteUrl = "https://folio-garvit.vercel.app";
 
 export const personalClientConfig: PersonalInfo = {
-  fullName: "Aditya Ojha",
-  firstName: "Aditya",
+  fullName: "Garvit Jain",
+  firstName: "Garvit",
   avatar: {
     src: "/images/profile-mascot-sticker.webp",
-    alt: "Paper-cut sticker of Aditya's spiky-haired avatar",
-    fallback: "AK",
+    alt: "Paper-cut sticker of Garvit's avatar",
+    fallback: "GJ",
   },
   location: {
-    label: "New Delhi, India",
+    label: "India",
     timeZone: "Asia/Kolkata",
   },
-  githubUsername: "AdityaKodez",
+  githubUsername: "garvitj2003",
 };
 
 export const bannerClientConfig: PortfolioConfig["banner"] = {
   imageSrc: "/images/profile-banner-cutout.webp",
   imageAlt: "Paper cutouts of a keyboard, notebook, paper plane, and coffee cup",
-  openSourceUrl: "https://github.com/AdityaKodez/adityaojha",
+  openSourceUrl: "https://github.com/garvitj2003/folio",
   openSourceTooltip: "This project is open source!",
   themeToggleLabel: "Toggle theme",
   themeShortcut: "D",

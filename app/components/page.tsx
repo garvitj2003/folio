@@ -9,6 +9,7 @@ import { CodeXml, Heart, Sparkle, Terminal } from "@/components/shared/site-icon
 import { componentsPageBenefits, getEnabledComponents } from "@/config/components";
 import { openGraphConfig } from "@/config/opengraph";
 import { sectionNotes } from "@/config/section-notes";
+import { siteConfig } from "@/config/site";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -18,13 +19,13 @@ export const metadata: Metadata = {
     canonical: "/components",
   },
   openGraph: {
-    title: "components — aditya ojha",
+    title: `components | ${siteConfig.meta.shortTitle.toLowerCase()}`,
     description: openGraphConfig.routes.components.description,
     url: "/components",
   },
   twitter: {
     card: "summary_large_image",
-    title: "components — aditya ojha",
+    title: `components | ${siteConfig.meta.shortTitle.toLowerCase()}`,
     description: openGraphConfig.routes.components.description,
   },
 };

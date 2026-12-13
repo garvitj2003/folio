@@ -12,7 +12,7 @@ import Peerlist from "@/public/peerlist";
 import Gmail from "@/public/stacks/gmail";
 import X from "@/public/x-icon";
 import { Kbd } from "@/components/ui/kbd";
-import { FaReddit } from "react-icons/fa";
+import { FaLinkedin, FaReddit } from "react-icons/fa";
 import {
   Tooltip,
   TooltipContent,
@@ -38,6 +38,8 @@ function SocialIconNode({
       );
     case "x":
       return <X size={String(size)} color="currentColor" />;
+    case "linkedin":
+      return <FaLinkedin size={size} className="fill-[#0A66C2]" />;
     case "peerlist":
       return <Peerlist size={String(size)} />;
     case "discord":

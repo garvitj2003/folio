@@ -18,14 +18,14 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    title: "testimonials — aditya ojha",
+    title: `testimonials | ${siteConfig.meta.shortTitle.toLowerCase()}`,
     description: PAGE_DESCRIPTION,
     url: PAGE_URL,
     siteName: siteConfig.meta.shortTitle,
   },
   twitter: {
     card: "summary_large_image",
-    title: "testimonials — aditya ojha",
+    title: `testimonials | ${siteConfig.meta.shortTitle.toLowerCase()}`,
     description: PAGE_DESCRIPTION,
   },
 };
