@@ -1,61 +1,40 @@
-# hey, i'm aditya
+# Garvit Jain
 
-this is my portfolio and a record of how i think about shipping products.
+Portfolio website built with Next.js, TypeScript, and Tailwind CSS.
 
-i help early-stage founders launch scoped saas mvps. my sweet spot is auth, billing, dashboards, admin tools, and the first core workflow that needs to get into users' hands quickly.
+## Stack
 
-the site is open source because i want the work to be inspectable, reusable, and easy to learn from.
+- **Next.js 16** (App Router, Turbopack)
+- **React 19** + **TypeScript**
+- **Tailwind CSS v4** + **Radix UI**
+- **Motion** for animations
+- **PostHog** + **Vercel Analytics** for analytics and insights
 
-## the stack
+## Run locally
 
-built with the tools i use for actual product work
-
-- **next.js 16** (app router)
-- **tailwind css v4** + **shadcn ui**
-- **typescript**
-- **motion** for animations
-
-## run it locally
-
-clone the repo and install dependencies
+Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/AdityaKodez/adityaojha.git
-cd adityaojha
-npm install
+git clone git@github.com:garvitj2003/folio.git
+cd folio
+npm ci
+```
+
+Copy `.env.example` to `.env.local` and fill in your keys (such as `GITHUB_TOKEN` and PostHog keys), then start the dev server:
+
+```bash
 npm run dev
 ```
 
-go to [http://localhost:3000](http://localhost:3000) and check it out.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## the component registry
+## Contact
 
-every component under `/components` is published as a [shadcn](https://ui.shadcn.com) registry, so you can install it into your own project instead of copying files.
+- GitHub: [github.com/garvitj2003](https://github.com/garvitj2003)
+- X: [@GarvitXalt](https://x.com/GarvitXalt)
+- LinkedIn: [linkedin.com/in/grvitjain](https://www.linkedin.com/in/grvitjain/)
+- Email: [garvitj2003@gmail.com](mailto:garvitj2003@gmail.com)
 
-```bash
-npx shadcn@latest add @akoder/dotted-world-map
-```
+## License
 
-the `@akoder` namespace is published in the official shadcn directory, so the cli resolves it with no setup. replace `dotted-world-map` with any item from `registry.json`.
-
-`registry.json` at the repo root is the source of truth. after editing a component or adding a new one, rebuild the served json files
-
-```bash
-npm run registry:build
-```
-
-this writes `public/r/registry.json` (the index) and one file per item. commit the output — it is served statically.
-
-## contact
-
-if you have a product idea, a clear user, and a realistic deadline, reach out.
-dm me on [twitter](https://x.com/AdiKodez) or [email me](mailto:adityakodez@gmail.com).
-
-if you found this useful maybe [buy me a coffee](https://buymeacoffee.com/adiKodez)
-
-cheers
-aditya
-
-## license
-
-this project is licensed under the [MIT License](./LICENSE).
+This project is licensed under the [MIT License](./LICENSE).
