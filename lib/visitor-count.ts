@@ -1,54 +1,37 @@
+import "server-only";
+
 import { visitorCountConfig } from "@/config/visitor-count";
-
-/* Reconciled history plus new Talvess visitors. The key is website-scoped
-   and server-only. Talvess caches matching reports for 900 seconds, so the
-   Data Cache entry below uses the same window. */
-
-const TALVESS_STATS_KEY = process.env.TALVESS_STATS_KEY;
-const TALVESS_ORIGIN = process.env.TALVESS_ORIGIN ?? "https://talvess.app";
+import { getPostHogCredentials, runHogQLQuery } from "@/lib/posthog-query";
 
 export async function getVisitorCount(): Promise<number> {
-  const { baseline, talvessBaseline } = visitorCountConfig;
-  if (!TALVESS_STATS_KEY) return baseline;
+  const { baseline } = visitorCountConfig;
+  if (!getPostHogCredentials()) return baseline;
 
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
-    const origin = TALVESS_ORIGIN.replace(/\/+$/, "");
+    const rows = await runHogQLQuery<[unknown]>(`
+      SELECT uniqExact(person_id)
+      FROM events
+      WHERE event = '$pageview'
+    `);
 
-    const response = await fetch(
-      `${origin}/api/v1/stats/visitors?period=lifetime`,
-      {
-        next: { revalidate: 900 },
-        headers: {
-          Authorization: `Bearer ${TALVESS_STATS_KEY}`,
-          Accept: "application/json",
-        },
-        signal: controller.signal,
-      },
-    ).finally(() => clearTimeout(timeout));
+    const raw = rows?.[0]?.[0];
+    const visitors =
+      typeof raw === "number"
+        ? raw
+        : typeof raw === "string" && /^\d+$/.test(raw)
+          ? Number(raw)
+          : null;
 
-    if (!response.ok) {
-      console.error("Visitor count request failed:", response.status);
-      return baseline;
-    }
-
-    const data = (await response.json()) as {
-      data?: { count?: number };
-    };
-
-    const visitors = data.data?.count;
     if (
-      typeof visitors !== "number" ||
+      visitors === null ||
       !Number.isSafeInteger(visitors) ||
-      visitors < talvessBaseline ||
-      !Number.isSafeInteger(baseline + visitors - talvessBaseline)
+      visitors < 0 ||
+      !Number.isSafeInteger(baseline + visitors)
     ) {
-      console.error("Visitor count is invalid or predates the saved snapshot");
       return baseline;
     }
 
-    return baseline + (visitors - talvessBaseline);
+    return baseline + visitors;
   } catch (error) {
     console.error(
       "Visitor count request failed:",

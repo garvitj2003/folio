@@ -6,39 +6,30 @@ import type {
   InsightReport,
   InsightSummary,
 } from "@/config/types";
+import { getPostHogCredentials, runHogQLQuery } from "@/lib/posthog-query";
 
 const DAY_MS = 86_400_000;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+function toSafeCount(value: unknown): number | null {
+  if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) {
+    return value;
+  }
+  if (typeof value === "string" && /^\d+$/.test(value)) {
+    const parsed = Number(value);
+    return Number.isSafeInteger(parsed) ? parsed : null;
+  }
+  return null;
 }
 
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
-function readSummary(value: unknown): InsightSummary | null {
-  if (!isRecord(value)) return null;
-  const { visitors, sessions, pageviews, averageEngagedSeconds } = value;
-  if (
-    !isCount(visitors) ||
-    !isCount(sessions) ||
-    !isCount(pageviews) ||
-    (averageEngagedSeconds !== null && !isCount(averageEngagedSeconds))
-  )
-    return null;
-
-  return {
-    visitors,
-    sessions,
-    pageviews,
-    averageEngagedSeconds,
-  };
-}
+const EMPTY_SUMMARY: InsightSummary = {
+  visitors: 0,
+  sessions: 0,
+  pageviews: 0,
+  averageEngagedSeconds: null,
+};
 
 export async function getInsights(): Promise<InsightReport | null> {
-  const key = process.env.TALVESS_STATS_KEY;
-  if (!key) return null;
+  if (!getPostHogCredentials()) return null;
 
   const today = new Date().toISOString().slice(0, 10);
   const end = Date.parse(`${today}T00:00:00Z`);
@@ -47,67 +38,76 @@ export async function getInsights(): Promise<InsightReport | null> {
       .toISOString()
       .slice(0, 10),
   );
+  const prevStart = new Date(end - (insightsConfig.days * 2 - 1) * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+  const tomorrow = new Date(end + DAY_MS).toISOString().slice(0, 10);
 
   try {
-    const origin = process.env.TALVESS_ORIGIN ?? "https://talvess.app";
-    const url = new URL("/api/v1/stats/traffic", origin);
-    url.search = new URLSearchParams({
-      startDate: dates[0],
-      endDate: today,
-      interval: "daily",
-      section: "summary",
-    }).toString();
+    const [dailyRows, summaryRows] = await Promise.all([
+      runHogQLQuery<[string, unknown, unknown]>(`
+        SELECT
+          formatDateTime(toDate(timestamp), '%Y-%m-%d') AS day,
+          uniqExact(person_id) AS visitors,
+          count() AS pageviews
+        FROM events
+        WHERE event = '$pageview'
+          AND timestamp >= toDateTime('${dates[0]} 00:00:00', 'UTC')
+          AND timestamp < toDateTime('${tomorrow} 00:00:00', 'UTC')
+        GROUP BY day
+        ORDER BY day ASC
+      `),
+      runHogQLQuery<[string, unknown, unknown, unknown]>(`
+        SELECT
+          if(timestamp >= toDateTime('${dates[0]} 00:00:00', 'UTC'), 'current', 'previous') AS period,
+          uniqExact(person_id) AS visitors,
+          uniqExact(properties.$session_id) AS sessions,
+          count() AS pageviews
+        FROM events
+        WHERE event = '$pageview'
+          AND timestamp >= toDateTime('${prevStart} 00:00:00', 'UTC')
+          AND timestamp < toDateTime('${tomorrow} 00:00:00', 'UTC')
+        GROUP BY period
+      `),
+    ]);
 
-    const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
-      cache: "force-cache",
-      next: { revalidate: 900 },
-      signal: AbortSignal.timeout(5000),
+    if (!dailyRows || !summaryRows) return null;
+
+    const byDate = new Map<string, { visitors: number; pageviews: number }>();
+    for (const [day, rawVisitors, rawPageviews] of dailyRows) {
+      const visitors = toSafeCount(rawVisitors);
+      const pageviews = toSafeCount(rawPageviews);
+      if (typeof day === "string" && visitors !== null && pageviews !== null) {
+        byDate.set(day, { visitors, pageviews });
+      }
+    }
+
+    const points: InsightPoint[] = dates.map((date) => {
+      const entry = byDate.get(date);
+      return {
+        date,
+        visitors: entry?.visitors ?? 0,
+        pageviews: entry?.pageviews ?? 0,
+      };
     });
 
-    if (!response.ok) {
-      console.error("Insights request failed:", response.status);
-      return null;
+    let summary: InsightSummary = { ...EMPTY_SUMMARY };
+    let previous: InsightSummary = { ...EMPTY_SUMMARY };
+
+    for (const [period, rawVisitors, rawSessions, rawPageviews] of summaryRows) {
+      const visitors = toSafeCount(rawVisitors) ?? 0;
+      const sessions = toSafeCount(rawSessions) ?? 0;
+      const pageviews = toSafeCount(rawPageviews) ?? 0;
+      const parsed: InsightSummary = {
+        visitors,
+        sessions,
+        pageviews,
+        averageEngagedSeconds: null,
+      };
+      if (period === "current") summary = parsed;
+      else if (period === "previous") previous = parsed;
     }
 
-    const payload: unknown = await response.json();
-    const data = isRecord(payload) ? payload.data : null;
-    const series = isRecord(data) ? data.series : null;
-    const summary = isRecord(data) ? readSummary(data.summary) : null;
-    const previous =
-      isRecord(data) && isRecord(data.previous)
-        ? readSummary(data.previous.summary)
-        : null;
-    if (!summary || !previous) {
-      console.error(
-        "Insights report contains invalid current or previous totals",
-      );
-      return null;
-    }
-    if (!Array.isArray(series) || series.length !== dates.length) {
-      console.error(
-        `Insights report must contain ${insightsConfig.days} daily points`,
-      );
-      return null;
-    }
-
-    const points: InsightPoint[] = [];
-    for (const [index, point] of series.entries()) {
-      if (
-        !isRecord(point) ||
-        point.date !== dates[index] ||
-        !isCount(point.visitors) ||
-        !isCount(point.pageviews)
-      ) {
-        console.error("Insights report contains an invalid daily point");
-        return null;
-      }
-      points.push({
-        date: point.date,
-        visitors: point.visitors,
-        pageviews: point.pageviews,
-      });
-    }
     return { points, summary, previous };
   } catch (error) {
     const cause =
@@ -117,9 +117,7 @@ export async function getInsights(): Promise<InsightReport | null> {
     console.error(
       "Insights request failed:",
       error instanceof Error ? error.name : "Unknown error",
-      cause
-        ? `(${cause}) at ${process.env.TALVESS_ORIGIN ?? "https://talvess.app"}`
-        : "",
+      cause ?? "",
     );
     return null;
   }
