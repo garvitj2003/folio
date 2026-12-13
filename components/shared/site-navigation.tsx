@@ -4,7 +4,7 @@ import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus } from "@/components/shared/site-icons";
-import { getNavigationIcon } from "@/components/showcase/component-icons";
+import { getNavigationIcon } from "@/components/shared/component-icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { navigationConfig, navigationItems } from "@/config/navigation";
 import type { SiteNavigationItem } from "@/config/types";

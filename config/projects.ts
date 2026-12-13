@@ -1,21 +1,23 @@
 import type { Project } from "@/config/types";
 
 export const projectsSectionConfig = {
-  title: "Projects",
+  title: "Some of my work",
   liveButtonLabel: "Live site",
   sourceButtonLabel: "Source code",
 };
 
 export const projectsConfig: Project[] = [
+  // Projects
   {
     id: "simpcn",
     title: "Simpcn",
     tagline: "End-to-end CDN asset management library",
+    group: "projects",
     description:
       "Open-source TypeScript library for SHA-256 asset identification, incremental migration, and S3-compatible delivery without changing source references.",
     content:
       "Built for Vite, Next.js, and Expo apps to handle asset identification, storage, deployment, and delivery with safeguards against unintended remote deletion.",
-    image: "/opengraph-image?v=3",
+    image: "/api/project-og/simpcn",
     imageAlt: "Simpcn project preview",
     imageTone: "dark",
     liveUrl: "https://simpcn.vercel.app",
@@ -28,34 +30,15 @@ export const projectsConfig: Project[] = [
     enabled: true,
   },
   {
-    id: "mount-abu",
-    title: "Mount Abu Portal",
-    tagline: "Municipal construction permission platform",
-    description:
-      "Full-stack municipal workflow platform with RBAC, time-bound token validation, vehicle scheduling, and toll-gate integration.",
-    content:
-      "Architected end to end at Vysion Technology for Mount Abu, serving 1,000+ users and passing a Rajasthan Government DoIT&C audit.",
-    image: "/opengraph-image?v=3",
-    imageAlt: "Mount Abu Portal preview",
-    imageTone: "dark",
-    liveUrl: "https://mount-abu-bice.vercel.app",
-    githubUrl: "https://github.com/garvitj2003/mount-abu",
-    tags: ["TypeScript", "Next.js", "RBAC", "Workflows"],
-    year: 2026,
-    status: "shipped",
-    category: "GovTech",
-    order: 2,
-    enabled: true,
-  },
-  {
     id: "rekor",
     title: "Rekor",
     tagline: "Peer-to-peer video & local recording",
+    group: "projects",
     description:
       "Video communication platform with WebRTC calls and independent local recording on both participants' devices.",
     content:
       "Implements Socket.IO signaling, chunked cloud uploads, FFmpeg-based recording processing and merging, PostgreSQL with Prisma, and NextAuth.",
-    image: "/opengraph-image?v=3",
+    image: "/api/project-og/rekor",
     imageAlt: "Rekor project preview",
     imageTone: "dark",
     githubUrl: "https://github.com/garvitj2003/signalling-server",
@@ -63,18 +46,19 @@ export const projectsConfig: Project[] = [
     year: 2025,
     status: "shipped",
     category: "Media",
-    order: 3,
+    order: 2,
     enabled: true,
   },
   {
     id: "know-your-friends",
     title: "Know Your Friends",
     tagline: "No-login AI quiz platform",
+    group: "projects",
     description:
       "Serverless AI quiz generator built with Gemini Flash, Hono.js on Cloudflare Workers, PostgreSQL, and dynamic Open Graph cards.",
     content:
       "Uses structured prompts with Gemini Flash to generate personalized quizzes and reached 50+ quiz generations within days of launch.",
-    image: "/opengraph-image?v=3",
+    image: "/api/project-og/know-your-friends",
     imageAlt: "Know Your Friends project preview",
     imageTone: "dark",
     githubUrl: "https://github.com/garvitj2003/backend-revealme",
@@ -82,18 +66,19 @@ export const projectsConfig: Project[] = [
     year: 2025,
     status: "shipped",
     category: "AI",
-    order: 4,
+    order: 3,
     enabled: true,
   },
   {
     id: "vlode",
     title: "Vlode",
     tagline: "Long-form writing and reading platform",
+    group: "projects",
     description:
       "Platform for writers and readers to create, share, and discover long-form content.",
     content:
       "Built with TypeScript and Next.js for distraction-free publishing and reading.",
-    image: "/opengraph-image?v=3",
+    image: "/api/project-og/vlode",
     imageAlt: "Vlode homepage",
     imageTone: "dark",
     liveUrl: "https://vlode.vercel.app",
@@ -102,18 +87,19 @@ export const projectsConfig: Project[] = [
     year: 2025,
     status: "shipped",
     category: "Web app",
-    order: 5,
+    order: 4,
     enabled: true,
   },
   {
     id: "data-alchemist",
     title: "Data Alchemist",
     tagline: "Data transformation & workflow tool",
+    group: "projects",
     description:
       "Web application for inspecting, transforming, and working with structured datasets.",
     content:
       "Built with TypeScript and deployed on Vercel for fast client-side data workflows.",
-    image: "/opengraph-image?v=3",
+    image: "/api/project-og/data-alchemist",
     imageAlt: "Data Alchemist preview",
     imageTone: "dark",
     liveUrl: "https://data-alchemist.vercel.app",
@@ -122,7 +108,109 @@ export const projectsConfig: Project[] = [
     year: 2025,
     status: "shipped",
     category: "Developer tools",
+    order: 5,
+    enabled: true,
+  },
+
+  // Work (Vysion Technology, Feb 2026 - Nov 2026)
+  {
+    id: "mount-abu",
+    title: "Mount Abu Portal",
+    tagline: "Vysion Technology · Municipal permission platform",
+    group: "work",
+    description:
+      "Full-stack municipal construction permission platform with RBAC, time-bound token validation, vehicle scheduling, and toll-gate integration.",
+    content:
+      "Architected end to end at Vysion Technology (Feb 2026 - Nov 2026) for Mount Abu, serving 1,000+ users and passing a Rajasthan Government DoIT&C audit.",
+    image: "/api/project-og/mount-abu",
+    imageAlt: "Mount Abu Portal preview",
+    imageTone: "dark",
+    liveUrl: "https://mount-abu-bice.vercel.app",
+    githubUrl: "https://github.com/garvitj2003/mount-abu",
+    tags: ["TypeScript", "Next.js", "RBAC", "Workflows"],
+    year: 2026,
+    status: "shipped",
+    category: "GovTech",
     order: 6,
+    enabled: true,
+  },
+  {
+    id: "sbmg-rajasthan",
+    title: "Swachh Bharat Mission Grameen",
+    tagline: "Vysion Technology · Rajasthan state platform",
+    group: "work",
+    description:
+      "Maintained and enhanced the Swachh Bharat Mission Grameen (SBMG), Rajasthan platform across legacy modules and evolving workflows.",
+    content:
+      "Troubleshot legacy modules, resolved build and functional issues, and adapted application workflows to changing government requirements at Vysion Technology.",
+    image: "/api/project-og/sbmg-rajasthan",
+    imageAlt: "Swachh Bharat Mission Grameen Rajasthan preview",
+    imageTone: "dark",
+    tags: ["Full-Stack", "Workflows", "GovTech"],
+    year: 2026,
+    status: "shipped",
+    category: "GovTech",
+    order: 7,
+    enabled: true,
+  },
+
+  // Freelance (Aug 2025 - Present)
+  {
+    id: "palamu-tiger-resort",
+    title: "Palamu Tiger Resort",
+    tagline: "Hotel website & booking management",
+    group: "freelance",
+    description:
+      "Independently acquired client project featuring a hotel website, booking management system, and administrative dashboard.",
+    content:
+      "Built end to end for managing room bookings, website content, and day-to-day hotel operations.",
+    image: "/api/project-og/palamu-tiger-resort",
+    imageAlt: "Palamu Tiger Resort preview",
+    imageTone: "dark",
+    tags: ["Full-Stack", "Booking System", "Admin Dashboard"],
+    year: 2025,
+    status: "shipped",
+    category: "Freelance",
+    order: 8,
+    enabled: true,
+  },
+  {
+    id: "taxtap",
+    title: "Taxtap.in",
+    tagline: "Corporate website & Telegram enquiry flow",
+    group: "freelance",
+    description:
+      "Pixel-accurate corporate website built from client-provided designs with interactive animations and Telegram enquiry forwarding.",
+    content:
+      "Implemented responsive layouts, smooth UI animations, and automated Telegram notifications to forward website enquiries directly to management.",
+    image: "/api/project-og/taxtap",
+    imageAlt: "Taxtap.in preview",
+    imageTone: "dark",
+    liveUrl: "https://taxtap.in",
+    tags: ["Frontend", "Animations", "Telegram API"],
+    year: 2025,
+    status: "shipped",
+    category: "Freelance",
+    order: 9,
+    enabled: true,
+  },
+  {
+    id: "currys-christmas",
+    title: "Currys Christmas Campaign",
+    tagline: "Reward coupon system & game integration",
+    group: "freelance",
+    description:
+      "Developed the reward coupon system and integrated a separately built campaign game into the website via iframe.",
+    content:
+      "Delivered coupon generation and redemption logic alongside seamless iframe integration for the seasonal interactive campaign.",
+    image: "/api/project-og/currys-christmas",
+    imageAlt: "Currys Christmas Campaign preview",
+    imageTone: "dark",
+    tags: ["Full-Stack", "Coupons", "Campaign"],
+    year: 2025,
+    status: "shipped",
+    category: "Freelance",
+    order: 10,
     enabled: true,
   },
 ];

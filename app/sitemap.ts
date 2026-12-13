@@ -1,4 +1,3 @@
-import { getEnabledComponents } from "@/config/components";
 import { projectsConfig } from "@/config/projects";
 import { siteConfig } from "@/config/site";
 import { MetadataRoute } from "next";
@@ -7,19 +6,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseEntries = siteConfig.meta.sitemap.map((item) => ({
     ...item,
   }));
-
-  const componentEntries: MetadataRoute.Sitemap = [
-    {
-      url: `${siteConfig.meta.url}/components`,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    ...getEnabledComponents().map((c) => ({
-      url: `${siteConfig.meta.url}/components/${c.id}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
-  ];
 
   const projectEntries: MetadataRoute.Sitemap = projectsConfig
     .filter((p) => p.enabled !== false)
@@ -30,5 +16,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     }));
 
-  return [...baseEntries, ...componentEntries, ...projectEntries];
+  return [...baseEntries, ...projectEntries];
 }

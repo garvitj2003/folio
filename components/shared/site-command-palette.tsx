@@ -6,7 +6,6 @@ import {
   FolderOpen,
   HeartHandshake,
   Home,
-  Layers,
   Link,
   MessageSquareQuote,
   Monitor,
@@ -19,14 +18,12 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useMemo, useState } from "react";
 
-import { PortfolioSticker } from "@/components/shared/portfolio-sticker";
 import {
   CommandPalette,
   type CommandPaletteGroup,
   type CommandPaletteItem,
   type CommandPalettePage,
 } from "@/components/ui/command-palette";
-import { getEnabledComponents } from "@/config/components";
 import { bookshelfConfig } from "@/config/books";
 import projectFavicons from "@/config/project-favicons.generated.json";
 import { projectsConfig } from "@/config/projects";
@@ -85,18 +82,6 @@ export function SiteCommandPalette({
   const groups = useMemo<CommandPaletteGroup[]>(() => {
     const go = (href: string) => () => router.push(href);
 
-    const componentItems: CommandPaletteItem[] = getEnabledComponents().map(
-      (component) => {
-        return {
-          id: `component-${component.id}`,
-          label: component.title,
-          icon: <PortfolioSticker name={component.icon} className="size-4" />,
-          keywords: ["component", "showcase", component.id],
-          onSelect: go(`/components/${component.id}`),
-        };
-      },
-    );
-
     const projectItems: CommandPaletteItem[] = projectsConfig.map((project) => ({
       id: `project-${project.id}`,
       label: project.title,
@@ -122,13 +107,6 @@ export function SiteCommandPalette({
             onSelect: go("/"),
           },
           {
-            id: "go-components",
-            label: "All components",
-            icon: <Layers className="size-4" />,
-            keywords: ["registry", "catalog", "showcase"],
-            onSelect: go("/components"),
-          },
-          {
             id: "go-testimonials",
             label: "All testimonials",
             icon: <MessageSquareQuote className="size-4" />,
@@ -151,7 +129,6 @@ export function SiteCommandPalette({
           },
         ],
       },
-      { label: "Components", items: componentItems },
       { label: "Projects", items: projectItems },
       {
         label: "Actions",

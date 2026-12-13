@@ -6,19 +6,10 @@
  * prerendered at build time.
  */
 
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-
-import { componentRegistry, getEnabledComponents } from "@/config/components";
 import { experienceConfig } from "@/config/experience";
 import { projectsConfig } from "@/config/projects";
-import type { ComponentDoc, Project } from "@/config/types";
-import {
-  PACKAGE_MANAGERS,
-  getAddCommands,
-  registryConfig,
-  siteUrl,
-} from "@/config/registry";
+import { siteUrl } from "@/config/site-client";
+import type { Project } from "@/config/types";
 import { skillsConfig, skillsSectionConfig } from "@/config/skills";
 import { siteConfig } from "@/config/site";
 import { socialsConfig } from "@/config/socials";
@@ -33,27 +24,14 @@ function oneLine(input: string): string {
   return dedash(input).replace(/\s+/g, " ").trim();
 }
 
-/** Strip a UTF-8 BOM if a content file carries one. */
-function stripBom(input: string): string {
-  return input.replace(/^\uFEFF/, "");
-}
-
 function projectUrl(project: Project): string {
   return `${siteUrl}/project/${project.id}`;
-}
-
-function componentUrl(component: ComponentDoc): string {
-  return `${siteUrl}/components/${component.id}`;
 }
 
 function enabledProjects(): Project[] {
   return [...projectsConfig]
     .filter((p) => p.enabled !== false)
     .sort((a, b) => a.order - b.order);
-}
-
-function enabledComponents(): ComponentDoc[] {
-  return getEnabledComponents();
 }
 
 function stackLines(): string[] {
@@ -86,23 +64,6 @@ function projectIndexLines(): string[] {
   );
 }
 
-function componentIndexLines(): string[] {
-  return enabledComponents().map(
-    (c) =>
-      `- [${oneLine(c.title)}](${componentUrl(c)}): ${oneLine(c.description)}`,
-  );
-}
-
-function registryPreamble(): string[] {
-  return [
-    `Every component below is published as a shadcn registry under the ${registryConfig.namespace} namespace. The namespace is in the official shadcn directory, so the CLI resolves it with no \`components.json\` setup.`,
-    "",
-    "```bash",
-    `npx shadcn@latest add ${registryConfig.namespace}/<name>`,
-    "```",
-  ];
-}
-
 /**
  * `llms.txt`: a short, link-dense index. Follows the llmstxt.org shape, an H1,
  * a blockquote summary, then `##` sections of `- [name](url): description`.
@@ -115,7 +76,7 @@ export function buildLlmsTxt(): string {
     "",
     `> ${oneLine(meta.description)}`,
     "",
-    `Independent full-stack developer based in ${personal.location.label}. Builds SaaS products end to end: from the first rough idea to product flows, data models, deployment, and the moment real people use them.`,
+    `Independent full-stack developer based in ${personal.location.label}. Builds production applications end to end.`,
     "",
     "## About",
     "",
@@ -124,12 +85,6 @@ export function buildLlmsTxt(): string {
     "## Projects",
     "",
     ...projectIndexLines(),
-    "",
-    "## Components",
-    "",
-    ...registryPreamble(),
-    "",
-    ...componentIndexLines(),
     "",
     "## Stack",
     "",
@@ -151,8 +106,7 @@ export function buildLlmsTxt(): string {
     "",
     "## Optional",
     "",
-    `- [Full plain-text version of this site](${siteUrl}/llms-full.txt): about, every project case study, and every component doc in one file`,
-    `- [Component registry index](${registryConfig.indexUrl}): machine-readable index consumed by \`shadcn search\` and \`shadcn view\``,
+    `- [Full plain-text version of this site](${siteUrl}/llms-full.txt): about and every project case study in one file`,
     `- [Sitemap](${siteUrl}/sitemap.xml)`,
     `- [Source code](${siteConfig.banner.openSourceUrl}): this site is open source`,
   ];
@@ -160,25 +114,12 @@ export function buildLlmsTxt(): string {
   return `${sections.join("\n")}\n`;
 }
 
-/** Reads a component's markdown doc. Returns null when the file is missing. */
-async function readComponentDoc(component: ComponentDoc): Promise<string | null> {
-  try {
-    const raw = await readFile(
-      path.join(/*turbopackIgnore: true*/ process.cwd(), component.docPath),
-      "utf8",
-    );
-    return dedash(stripBom(raw)).trim();
-  } catch {
-    return null;
-  }
-}
-
 /**
  * `llms-full.txt`: the whole site inlined. No links to follow, no truncation,
  * so a model can answer from this file alone.
  */
 export async function buildLlmsFullTxt(): Promise<string> {
-  const { meta, personal, about, services, workflow, contact } = siteConfig;
+  const { meta, personal, about } = siteConfig;
 
   const sections: string[] = [
     `# ${personal.fullName}`,
@@ -235,54 +176,7 @@ export async function buildLlmsFullTxt(): Promise<string> {
     );
   }
 
-  sections.push("## Components", "", ...registryPreamble(), "");
-
-  for (const component of enabledComponents()) {
-    const commands = getAddCommands(component.id);
-    sections.push(
-      `### ${oneLine(component.title)}`,
-      "",
-      `Docs: ${componentUrl(component)}`,
-      "",
-      dedash(component.description),
-      "",
-      "Install:",
-      "",
-      "```bash",
-      ...PACKAGE_MANAGERS.map((pm) => commands[pm]),
-      "```",
-      "",
-    );
-
-    const doc = await readComponentDoc(component);
-    sections.push(doc ?? "_No documentation file published yet._", "");
-  }
-
-  sections.push("## Services", "");
-  for (const item of services.items) {
-    sections.push(`- ${dedash(item)}`);
-  }
-
-  sections.push("", "## How a project runs", "");
-  for (const item of workflow.items) {
-    sections.push(`- ${oneLine(item.label)}: ${dedash(item.description)}`);
-  }
-
-  sections.push("", "## Engagement", "");
-  for (const tier of contact.pricing) {
-    sections.push(`- ${oneLine(tier.label)}: ${oneLine(tier.value)}. ${dedash(tier.note)}`);
-  }
-
   sections.push("", "## Contact", "", ...contactLines(), "");
 
   return `${sections.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd()}\n`;
 }
-
-/** Exposed so the registry page can link the two files without hardcoding. */
-export const llmsRoutes = {
-  index: `${siteUrl}/llms.txt`,
-  full: `${siteUrl}/llms-full.txt`,
-} as const;
-
-/** Total published components, including disabled ones, for sanity checks. */
-export const totalComponentCount = componentRegistry.length;

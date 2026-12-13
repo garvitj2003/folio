@@ -82,6 +82,7 @@ export function ProjectContent({
                 alt={project.imageAlt}
                 fill
                 sizes="(min-width: 640px) 488px, 100vw"
+                unoptimized={project.image.startsWith("/api/")}
                 className={cn(
                   "object-cover object-top",
                   project.imageTone === "light" &&

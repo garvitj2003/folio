@@ -18,7 +18,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { CopyStatusIcon } from "@/components/showcase/copy-status-icon";
+import { CopyStatusIcon } from "@/components/shared/copy-status-icon";
 
 const sortedSocials = socialsConfig
   .filter((item) => item.enabled !== false)

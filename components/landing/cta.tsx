@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import actionStyles from "@/components/shared/primary-action.module.css";
-import { CopyStatusIcon } from "@/components/showcase/copy-status-icon";
+import { CopyStatusIcon } from "@/components/shared/copy-status-icon";
 
 const contactChannels = siteConfig.contact.channels
   .filter((item) => item.enabled !== false)

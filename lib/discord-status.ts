@@ -49,7 +49,7 @@ export const ActivityType = {
 
 export function getPrimaryActivity(data: LanyardData): DiscordActivity | null {
   return (
-    data.activities.find((activity) => activity.type !== ActivityType.CUSTOM) ??
+    data.activities?.find((activity) => activity.type !== ActivityType.CUSTOM) ??
     null
   );
 }

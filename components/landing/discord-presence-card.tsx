@@ -24,7 +24,7 @@ import {
   WatchingActivityIcon,
 } from "@/components/landing/discord-activity-icons";
 import { PresenceSkeleton } from "@/components/landing/discord-status";
-import { CopyStatusIcon } from "@/components/showcase/copy-status-icon";
+import { CopyStatusIcon } from "@/components/shared/copy-status-icon";
 import type { CopyStatus } from "@/lib/use-copy";
 import Image from "next/image";
 import { useState, type CSSProperties } from "react";

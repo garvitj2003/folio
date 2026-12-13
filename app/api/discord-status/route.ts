@@ -14,8 +14,8 @@ const NO_CACHE_HEADERS = {
 export async function GET() {
   if (!DISCORD_USER_ID) {
     return NextResponse.json(
-      { ok: false, data: null },
-      { status: 200, headers: NO_CACHE_HEADERS },
+      { error: "Discord user ID not configured" },
+      { status: 503, headers: NO_CACHE_HEADERS },
     );
   }
   try {

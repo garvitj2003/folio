@@ -4,7 +4,6 @@ import type { ComponentType, SVGProps } from "react";
 export type SectionId =
   | "socials"
   | "skills"
-  | "components"
   | "about"
   | "testimonials"
   | "projects"
@@ -229,10 +228,13 @@ export interface Testimonial {
 
 export type ProjectStatus = "building" | "new" | "shipped";
 
+export type ProjectGroup = "projects" | "work" | "freelance";
+
 export interface Project {
   id: string;
   title: string;
   tagline: string;
+  group?: ProjectGroup;
 
   description: string;
   content?: string;

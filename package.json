@@ -7,9 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "prebuild": "node scripts/build-registry.mjs",
-    "projects:icons": "node --experimental-strip-types scripts/sync-project-icons.mjs",
-    "registry:build": "node scripts/build-registry.mjs"
+    "projects:icons": "node --experimental-strip-types scripts/sync-project-icons.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.2.0",

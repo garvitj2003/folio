@@ -3,7 +3,6 @@
 @import "shadcn/tailwind.css";
 
 @source not "../public";
-@source not "../registry.json";
 @source not "../agents.md";
 @source not "../advisor-plans";
 @source not "../dithered-isometric-scenes";

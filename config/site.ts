@@ -140,7 +140,6 @@ export const siteConfig: PortfolioConfig = {
     "projects",
     "experience",
     "socials",
-    "components",
     "skills",
     "about",
     "sponsors",
@@ -154,7 +153,6 @@ export const siteConfig: PortfolioConfig = {
   sectionFlags: {
     socials: true,
     skills: true,
-    components: true,
     about: true,
     testimonials: true,
     projects: true,

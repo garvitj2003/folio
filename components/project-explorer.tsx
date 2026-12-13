@@ -21,12 +21,21 @@ import {
 
 export type ProjectStatus = "building" | "new" | "shipped";
 
+export type ProjectGroup = "projects" | "work" | "freelance";
+
+const GROUP_TABS: Array<{ id: ProjectGroup; label: string }> = [
+  { id: "projects", label: "Projects" },
+  { id: "work", label: "Full-time" },
+  { id: "freelance", label: "Freelance" },
+];
+
 export interface ProjectExplorerItem {
   id: string;
   title: string;
   /** Secondary text beside the name. Falls back to the part of `title` after " — ". */
   subtitle?: string;
   year: number;
+  group?: ProjectGroup;
   description?: string;
   category?: string;
   status?: ProjectStatus;
@@ -358,6 +367,23 @@ export function ProjectExplorer({
   const [renderedProject, setRenderedProject] = useState<ProjectExplorerItem | null>(null);
   const [previewVisible, setPreviewVisible] = useState(false);
 
+  const availableTabs = useMemo(() => {
+    const groups = new Set(
+      projects
+        .filter((item) => item.enabled !== false && item.group)
+        .map((item) => item.group as ProjectGroup),
+    );
+    return GROUP_TABS.filter((tab) => groups.has(tab.id));
+  }, [projects]);
+
+  const [selectedGroup, setSelectedGroup] = useState<ProjectGroup>(
+    () => availableTabs[0]?.id ?? "projects",
+  );
+  const activeGroup =
+    availableTabs.some((tab) => tab.id === selectedGroup)
+      ? selectedGroup
+      : availableTabs[0]?.id;
+
   const previewRef = useRef<HTMLDivElement>(null);
   const exitTimerRef = useRef<number | null>(null);
   const enterFrameRef = useRef<number | null>(null);
@@ -375,7 +401,11 @@ export function ProjectExplorer({
 
   const projectsByYear = useMemo(() => {
     const enabledProjects = projects
-      .filter((item) => item.enabled !== false)
+      .filter(
+        (item) =>
+          item.enabled !== false &&
+          (availableTabs.length <= 1 || item.group === activeGroup),
+      )
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
     return enabledProjects
@@ -389,7 +419,7 @@ export function ProjectExplorer({
         return groups;
       }, [])
       .sort((a, b) => b.year - a.year);
-  }, [projects]);
+  }, [projects, availableTabs.length, activeGroup]);
 
   const [openYears, setOpenYears] = useState<Record<number, boolean>>(() => {
     const initial: Record<number, boolean> = {};
@@ -598,9 +628,37 @@ export function ProjectExplorer({
       className={cn(showHeading && "border-t border-dashed", "pt-6", className)}
     >
       {showHeading ? (
-        <h2 className="no-js-visible section-heading mb-3">
-          {title}
-        </h2>
+        <div className="no-js-visible section-heading mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2>{title}</h2>
+          {availableTabs.length > 1 ? (
+            <div
+              role="tablist"
+              aria-label="Work categories"
+              className="inline-flex items-center gap-0.5 rounded-md border border-border bg-background p-0.5 font-sans"
+            >
+              {availableTabs.map((tab) => {
+                const isSelected = tab.id === activeGroup;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setSelectedGroup(tab.id)}
+                    className={cn(
+                      "micro-transition cursor-pointer rounded-[4px] px-2.5 py-1 text-xs font-medium leading-none",
+                      isSelected
+                        ? "bg-foreground text-background shadow-xs"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
       ) : null}
 
       <div
@@ -695,6 +753,7 @@ export function ProjectExplorer({
                   width={600}
                   height={338}
                   sizes="276px"
+                  unoptimized={previewItem.image!.startsWith("/api/")}
                   className="aspect-video w-full object-cover saturate-[0.7]"
                 />
               ) : (

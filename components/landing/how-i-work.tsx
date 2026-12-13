@@ -2,7 +2,7 @@
 
 import { siteConfig } from "@/config/site";
 import type { WorkflowIcon } from "@/config/types";
-import { PaperCutIcon } from "@/components/showcase/component-icons";
+import { PaperCutIcon } from "@/components/shared/component-icons";
 import { Signature } from "./signature";
 import { AccordionSection } from "@/components/ui/accordion-section";
 
