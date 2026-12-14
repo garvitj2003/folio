@@ -114,7 +114,7 @@ export async function getInsights(): Promise<InsightReport | null> {
       error instanceof Error && error.cause instanceof Error
         ? ((error.cause as NodeJS.ErrnoException).code ?? error.cause.name)
         : null;
-    console.error(
+    console.warn(
       "Insights request failed:",
       error instanceof Error ? error.name : "Unknown error",
       cause ?? "",

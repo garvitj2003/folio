@@ -12,7 +12,7 @@ export type SectionId =
   | "workflow"
   | "github"
   | "bookmarks"
-  | "bookshelf"
+  | "songs"
   | "certifications"
   | "insights"
   | "sponsors"
@@ -317,20 +317,24 @@ export interface Bookmark {
   icon?: LinkCardIcon;
 }
 
-export interface Book {
+export type SongAccent = "primary" | "chart-1" | "chart-2" | "chart-3" | "chart-4";
+
+export interface AlbumTrack {
   id: string;
   title: string;
-  author: string;
-  cover: { src: string; width: number; height: number; alt: string };
-  /** Original book page and the exact source of the locally stored artwork. */
-  sourceUrl: string;
-  coverSourceUrl: string;
-  spine: {
-    src: string;
-    height: number;
-    width: number;
-    sourceUrl?: string;
-  };
+  note?: string;
+  url?: string;
+}
+
+export interface AlbumItem {
+  id: string;
+  title: string;
+  artist: string;
+  year?: number;
+  note?: string;
+  url?: string;
+  accent?: SongAccent;
+  tracks: AlbumTrack[];
   order: number;
   enabled?: boolean;
 }

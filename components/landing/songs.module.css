@@ -1,0 +1,227 @@
+.shelf {
+  position: relative;
+}
+
+.sleeve {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: transform;
+}
+
+.sleeve:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sleeveClosed:hover {
+    transform: translateY(-8px);
+  }
+}
+
+.spineText {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.vinylShell {
+  transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.vinylDisc {
+  background:
+    conic-gradient(
+      from 32deg at center,
+      transparent 0deg 35deg,
+      color-mix(in oklab, var(--background) 16%, transparent) 55deg,
+      transparent 82deg 215deg,
+      color-mix(in oklab, var(--background) 14%, transparent) 235deg,
+      transparent 265deg 360deg
+    ),
+    radial-gradient(
+      circle at center,
+      transparent 0 19%,
+      color-mix(in oklab, var(--foreground) 84%, transparent) 19.5% 20.5%,
+      color-mix(in oklab, var(--foreground) 95%, transparent) 21% 29%,
+      color-mix(in oklab, var(--foreground) 78%, transparent) 29.5% 30.2%,
+      color-mix(in oklab, var(--foreground) 94%, transparent) 30.8% 41%,
+      color-mix(in oklab, var(--foreground) 76%, transparent) 41.5% 42.2%,
+      color-mix(in oklab, var(--foreground) 95%, transparent) 42.8% 54%,
+      color-mix(in oklab, var(--foreground) 76%, transparent) 54.5% 55.2%,
+      color-mix(in oklab, var(--foreground) 94%, transparent) 55.8% 67%,
+      color-mix(in oklab, var(--foreground) 78%, transparent) 67.5% 68.2%,
+      color-mix(in oklab, var(--foreground) 95%, transparent) 68.8% 82%,
+      color-mix(in oklab, var(--foreground) 80%, transparent) 82.5% 83.2%,
+      color-mix(in oklab, var(--foreground) 96%, transparent) 83.8% 95%,
+      color-mix(in oklab, var(--foreground) 75%, transparent) 95.5% 98.5%,
+      transparent 99%
+    );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 35%, transparent);
+}
+
+.vinylSpin {
+  animation: vinylSpin 5.5s linear infinite;
+}
+
+.vinylPaused {
+  animation-play-state: paused;
+}
+
+.tonearm {
+  transform-origin: 18px 6px;
+  transform: rotate(-18deg);
+  transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.tonearmPlaying {
+  transform: rotate(8deg);
+}
+
+@keyframes vinylSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.eqBar {
+  transform-origin: bottom;
+  animation: eqPulse 720ms cubic-bezier(0.23, 1, 0.32, 1) infinite alternate;
+}
+
+.eqBar:nth-child(2) {
+  animation-delay: 180ms;
+}
+
+.eqBar:nth-child(3) {
+  animation-delay: 340ms;
+}
+
+@keyframes eqPulse {
+  0% {
+    transform: scaleY(0.35);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+.detailEnter {
+  animation: detailEnter 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes detailEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.headphonesBtn {
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.headphonesBtn:active {
+  transform: scale(0.93);
+}
+
+.headphonesSvg {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  transform-origin: center;
+}
+
+.headphonesCupLeft,
+.headphonesCupRight {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  transform-origin: center;
+}
+
+.headphonesWaves {
+  opacity: 0.45;
+  transform: scale(0.92);
+  transform-origin: center;
+  transition:
+    opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .headphonesBtn:hover .headphonesSvg {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+
+  .headphonesBtn:hover .headphonesCupLeft {
+    transform: translateX(-0.8px) rotate(-4deg);
+  }
+
+  .headphonesBtn:hover .headphonesCupRight {
+    transform: translateX(0.8px) rotate(4deg);
+  }
+
+  .headphonesBtn:hover .headphonesWaves {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.headphonesPlaying .headphonesSvg {
+  animation: headphoneBob 640ms cubic-bezier(0.23, 1, 0.32, 1) infinite alternate;
+}
+
+.headphonesPlaying .headphonesWaves {
+  opacity: 1;
+  animation: wavePulse 640ms cubic-bezier(0.23, 1, 0.32, 1) infinite alternate;
+}
+
+@keyframes headphoneBob {
+  0% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  100% {
+    transform: translateY(-2px) rotate(4deg);
+  }
+}
+
+@keyframes wavePulse {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sleeve,
+  .vinylShell,
+  .tonearm,
+  .headphonesBtn,
+  .headphonesSvg,
+  .headphonesCupLeft,
+  .headphonesCupRight,
+  .headphonesWaves {
+    transition-duration: 0ms;
+  }
+
+  .sleeveClosed:hover,
+  .headphonesBtn:active,
+  .headphonesBtn:hover .headphonesSvg,
+  .headphonesBtn:hover .headphonesCupLeft,
+  .headphonesBtn:hover .headphonesCupRight {
+    transform: none;
+  }
+
+  .vinylSpin,
+  .eqBar,
+  .detailEnter,
+  .headphonesPlaying .headphonesSvg,
+  .headphonesPlaying .headphonesWaves {
+    animation: none;
+  }
+}

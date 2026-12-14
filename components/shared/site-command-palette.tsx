@@ -24,7 +24,7 @@ import {
   type CommandPaletteItem,
   type CommandPalettePage,
 } from "@/components/ui/command-palette";
-import { bookshelfConfig } from "@/config/books";
+import { songsSectionConfig } from "@/config/songs";
 import projectFavicons from "@/config/project-favicons.generated.json";
 import { projectsConfig } from "@/config/projects";
 import { bannerClientConfig, siteUrl } from "@/config/site-client";
@@ -114,11 +114,11 @@ export function SiteCommandPalette({
             onSelect: go("/testimonials"),
           },
           {
-            id: "go-bookshelf",
-            label: bookshelfConfig.title,
+            id: "go-songs",
+            label: songsSectionConfig.title,
             icon: <BookmarkCheckIcon className="size-4" />,
-            keywords: ["books", "reading", "library", "shelf"],
-            onSelect: go(bookshelfConfig.href),
+            keywords: ["songs", "music", "vinyl", "playlist", "rotation"],
+            onSelect: go(songsSectionConfig.href),
           },
           {
             id: "go-sponsor",

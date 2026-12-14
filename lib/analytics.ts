@@ -18,13 +18,23 @@ export function getPostHog(): Promise<PostHog | null> {
   if (!posthogClient) {
     posthogClient = import("posthog-js")
       .then((mod) => {
+        const configuredHost =
+          process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com";
+        const uiHost = configuredHost.includes("eu.")
+          ? "https://eu.posthog.com"
+          : "https://us.posthog.com";
+
         mod.default.init(posthogKey, {
-          api_host:
-            process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
+          api_host: "/_ph",
+          ui_host: uiHost,
           person_profiles: "identified_only",
           capture_pageview: false, // Handled manually by PostHogPageView for App Router accuracy
           capture_pageleave: true,
           autocapture: true,
+          disable_external_dependency_loading: true,
+          disable_session_recording: true,
+          capture_performance: false,
+          advanced_disable_feature_flags: true,
         });
         return mod.default;
       })

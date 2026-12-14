@@ -30,14 +30,14 @@ import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 import styles from "./discord-presence-card.module.css";
 
-const fetchDiscordStatus = async (): Promise<LanyardData> => {
+const fetchDiscordStatus = async (): Promise<LanyardData | null> => {
   const response = await fetch("/api/discord-status");
 
   if (!response.ok) {
     throw new Error("Failed to fetch Discord status.");
   }
 
-  return response.json() as Promise<LanyardData>;
+  return response.json() as Promise<LanyardData | null>;
 };
 
 /* Discord has no public profile URL for a username, so the card copies the
@@ -283,7 +283,7 @@ function CopyHandleButton() {
 }
 
 export function PresenceCard({ poll }: { poll: boolean }) {
-  const { data, error, isLoading } = useQuery<LanyardData>(
+  const { data, error, isLoading } = useQuery<LanyardData | null>(
     "discord-status",
     fetchDiscordStatus,
     {
@@ -298,7 +298,7 @@ export function PresenceCard({ poll }: { poll: boolean }) {
     return <PresenceSkeleton />;
   }
 
-  const presence = describePresence(error ? undefined : data);
+  const presence = describePresence(error || !data ? undefined : data);
 
   return (
     <div className="flex items-center gap-2.5">

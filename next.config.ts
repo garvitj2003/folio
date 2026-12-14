@@ -20,11 +20,11 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com https://talvess.vercel.app`,
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://i.scdn.co https://cdn.discordapp.com https://wsrv.nl https://flagcdn.com https://us.i.posthog.com https://eu.i.posthog.com",
       "font-src 'self' data:",
-      "connect-src 'self' https://api.github.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://us-assets.i.posthog.com https://eu.i.posthog.com https://eu-assets.i.posthog.com https://talvess.vercel.app",
+      "connect-src 'self' https://api.github.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://us-assets.i.posthog.com https://eu.i.posthog.com https://eu-assets.i.posthog.com",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -33,6 +33,25 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    const posthogHost = (
+      process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com"
+    ).replace(/\/+$/, "");
+    const assetsHost = posthogHost.includes("eu.")
+      ? "https://eu-assets.i.posthog.com"
+      : "https://us-assets.i.posthog.com";
+    return [
+      {
+        source: "/_ph/static/:path*",
+        destination: `${assetsHost}/static/:path*`,
+      },
+      {
+        source: "/_ph/:path*",
+        destination: `${posthogHost}/:path*`,
+      },
+    ];
+  },
   outputFileTracingIncludes: {
     "/**": ["./lib/fonts/**/*"],
     "/opengraph-image": ["./public/images/og/home.png"],

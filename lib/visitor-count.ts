@@ -33,7 +33,7 @@ export async function getVisitorCount(): Promise<number> {
 
     return baseline + visitors;
   } catch (error) {
-    console.error(
+    console.warn(
       "Visitor count request failed:",
       error instanceof Error ? error.name : "Unknown error",
     );

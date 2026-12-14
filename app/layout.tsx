@@ -11,7 +11,6 @@ import { socialsConfig } from "@/config/socials";
 import { cn } from "@/lib/utils";
 import { Analytics } from "@vercel/analytics/next";
 import { Metadata, Viewport } from "next";
-import Script from "next/script";
 import { DM_Sans, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
@@ -98,8 +97,6 @@ export const metadata: Metadata = {
   },
 };
 
-const portfolioProfileUrl = "https://portfolios.here/aditya-ojha";
-
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -118,28 +115,24 @@ const jsonLd = {
       "@id": `${siteConfig.meta.url}/#person`,
       name: siteConfig.personal.fullName,
       url: siteConfig.meta.url,
-      jobTitle: "Product Engineer and SaaS Builder",
+      jobTitle: "Full-Stack Developer",
       description: heroConfig.description,
       knowsAbout: [
-        "Next.js",
         "TypeScript",
+        "Next.js",
         "React",
-        "Prisma",
-        "Tailwind CSS",
         "Node.js",
+        "Hono.js",
         "PostgreSQL",
+        "Cloudflare Workers",
         "AWS",
       ],
-      sameAs: [
-        ...socialsConfig.flatMap((profile) =>
-          profile.enabled !== false && profile.action === "external" && profile.href
-            ? [profile.href]
-            : [],
-        ),
-        "https://linkedin.com/in/adityakodez",
-        portfolioProfileUrl,
-      ],
-      image: `${siteConfig.meta.url}/profile.png`,
+      sameAs: socialsConfig.flatMap((profile) =>
+        profile.enabled !== false && profile.action === "external" && profile.href
+          ? [profile.href]
+          : [],
+      ),
+      image: `${siteConfig.meta.url}/opengraph-image`,
     },
   ],
 };
@@ -160,7 +153,6 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="me" href={portfolioProfileUrl} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -192,11 +184,6 @@ export default function RootLayout({
           </TooltipProvider>
         </ThemeProvider>
         <Analytics />
-        <Script
-          strategy="lazyOnload"
-          src="https://talvess.vercel.app/script.js"
-          data-website-id="60de5aa9-eea8-4f05-b1d6-8a3d244d5644"
-        />
       </body>
     </html>
   );

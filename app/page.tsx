@@ -1,7 +1,6 @@
 import dynamic from "next/dynamic";
 import { About } from "@/components/landing/about";
 import { Bookmarks } from "@/components/landing/bookmarks";
-import { Bookshelf } from "@/components/landing/bookshelf";
 import { Certifications } from "@/components/landing/certifications";
 import { Experience } from "@/components/landing/experience";
 import { Footer } from "@/components/landing/footer";
@@ -11,10 +10,11 @@ import { Insights } from "@/components/landing/insights";
 import { ProfileBanner } from "@/components/landing/profile-banner";
 import { GitSkeleton } from "@/components/skeletons/github-skeleton";
 import { Skills } from "@/components/landing/skills";
+import { Songs } from "@/components/landing/songs";
 import { PixelDissolve } from "@/components/ui/pixel-dissolve";
 import { SideNote } from "@/components/shared/side-note";
 import { projectsConfig, projectsSectionConfig } from "@/config/projects";
-import { getEnabledBooks } from "@/config/books";
+import { getEnabledAlbums } from "@/config/songs";
 import { sectionNotes } from "@/config/section-notes";
 import { siteConfig } from "@/config/site";
 import type { SectionId } from "@/config/types";
@@ -78,7 +78,7 @@ const staticSections: Partial<
   ),
   experience: () => <Experience />,
   bookmarks: () => <Bookmarks />,
-  bookshelf: () => <Bookshelf books={getEnabledBooks()} />,
+  songs: () => <Songs albums={getEnabledAlbums()} />,
   certifications: () => <Certifications />,
   insights: () => <Insights />,
   sponsors: () => <SponsorsSection />,
