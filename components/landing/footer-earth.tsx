@@ -74,11 +74,13 @@ export function FooterEarth() {
       isLittleEndian
         ? ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0
         : ((r << 24) | (g << 16) | (b << 8) | 255) >>> 0;
-    const palette32 = new Uint32Array(
-      ["deep", "ocean", "light", "cloud"].map((name) =>
-        packColor(readColor(canvas, `--footer-earth-${name}`)),
-      ),
-    );
+    const readHeroPalette = () =>
+      new Uint32Array(
+        [1, 2, 3, 4, 5].map((stop) =>
+          packColor(readColor(canvas, `--hero-wave-stop-${stop}`)),
+        ),
+      );
+    let palette32 = readHeroPalette();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let visible = false;
@@ -186,10 +188,20 @@ export function FooterEarth() {
 
     const INV_TWO_PI = 1 / (Math.PI * 2);
     const mapWidth = map.width;
-    const pal0 = palette32[0];
-    const pal1 = palette32[1];
-    const pal2 = palette32[2];
-    const pal3 = palette32[3];
+    let pal0 = palette32[0];
+    let pal1 = palette32[1];
+    let pal2 = palette32[2];
+    let pal3 = palette32[3];
+    let pal4 = palette32[4];
+
+    const refreshPalette = () => {
+      palette32 = readHeroPalette();
+      pal0 = palette32[0];
+      pal1 = palette32[1];
+      pal2 = palette32[2];
+      pal3 = palette32[3];
+      pal4 = palette32[4];
+    };
 
     const draw = () => {
       const width = canvas.width;
@@ -216,15 +228,31 @@ export function FooterEarth() {
         const threshold = spThreshold[i];
         if (threshold > spEdge[i] * Math.min(1, 0.48 + brightness * 0.75)) continue;
 
-        const shade = Math.floor(brightness * 3 + threshold);
-        const level =
-          clouds > 1.5 && light > 0.58
-            ? 3
-            : isLand
-              ? Math.min(2, Math.max(1, shade + 1))
-              : Math.min(1, shade);
+        const shade = brightness * 2.4 + threshold;
+        const crimsonSweep = light + terrain * 1.5;
+        let level: number;
+        if (clouds > 1.4 && light > 0.48) {
+          level = clouds > 1.65 && light > 0.58 ? 4 : 3;
+        } else if (isLand) {
+          if (crimsonSweep + (threshold - 0.5) * 0.42 > 0.58) {
+            level = brightness > 0.72 && threshold < 0.42 ? 4 : 3;
+          } else {
+            level = shade > 1.45 ? 2 : 1;
+          }
+        } else {
+          level = shade < 1.15 ? 0 : shade < 2.05 ? 1 : 2;
+        }
+
         pixels32[spPixelIdx[i]] =
-          level === 0 ? pal0 : level === 1 ? pal1 : level === 2 ? pal2 : pal3;
+          level === 0
+            ? pal0
+            : level === 1
+              ? pal1
+              : level === 2
+                ? pal2
+                : level === 3
+                  ? pal3
+                  : pal4;
       }
       context.putImageData(imageBuffer, 0, 0);
     };
@@ -284,6 +312,14 @@ export function FooterEarth() {
     resizeObserver.observe(canvas);
     if (footer) resizeObserver.observe(footer);
     intersection.observe(canvas);
+    const themeObserver = new MutationObserver(() => {
+      refreshPalette();
+      draw();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
     reducedMotion.addEventListener("change", update);
     document.addEventListener("visibilitychange", update);
     resize();
@@ -293,6 +329,7 @@ export function FooterEarth() {
       cancelAnimationFrame(frame);
       intersection.disconnect();
       resizeObserver.disconnect();
+      themeObserver.disconnect();
       reducedMotion.removeEventListener("change", update);
       document.removeEventListener("visibilitychange", update);
     };
@@ -306,19 +343,19 @@ export function FooterEarth() {
       style={{ transform: "translate(-120px, 12px) rotate(-28deg)" }}
     >
       <svg viewBox="0 0 64 48" className="h-full w-full" fill="none">
-        <g stroke="rgb(var(--footer-earth-deep))" strokeWidth="1.4" strokeLinejoin="round">
+        <g stroke="rgb(var(--hero-wave-stop-1))" strokeWidth="1.4" strokeLinejoin="round">
           <path d="M21 26h23" />
-          <path d="m3 19 17-3 3 17-17 3zm38-6 17-3 3 17-17 3z" fill="rgb(var(--footer-earth-ocean))" />
-          <path d="m5 21 13-2 2 12-13 2zm38-6 13-2 2 12-13 2z" fill="rgb(var(--footer-earth-light))" />
-          <path d="m10 20 2 12m2-13 2 12M6 25l13-2M7 29l13-2m27-13 2 12m2-13 2 12m-9-7 13-2m-12 6 13-2" stroke="rgb(var(--footer-earth-ocean))" strokeWidth="1" />
+          <path d="m3 19 17-3 3 17-17 3zm38-6 17-3 3 17-17 3z" fill="rgb(var(--hero-wave-stop-2))" />
+          <path d="m5 21 13-2 2 12-13 2zm38-6 13-2 2 12-13 2z" fill="rgb(var(--hero-wave-stop-3))" />
+          <path d="m10 20 2 12m2-13 2 12M6 25l13-2M7 29l13-2m27-13 2 12m2-13 2 12m-9-7 13-2m-12 6 13-2" stroke="rgb(var(--hero-wave-stop-2))" strokeWidth="1" />
           <path d="m24 19 10-2 7 7-2 13-11 2-6-7z" fill="var(--muted)" />
-          <path d="m24 19 7 7 10-2-7-7z" fill="rgb(var(--footer-earth-cloud))" />
-          <path d="m31 26 10-2-2 13-11 2z" fill="rgb(var(--footer-earth-light))" />
+          <path d="m24 19 7 7 10-2-7-7z" fill="rgb(var(--hero-wave-stop-5))" />
+          <path d="m31 26 10-2-2 13-11 2z" fill="rgb(var(--hero-wave-stop-4))" />
           <path d="m31 26-3 13m4-22 1-6" />
-          <path d="m26 8 13-2c0 5-3 8-6 8s-6-2-7-6Z" fill="rgb(var(--footer-earth-cloud))" />
+          <path d="m26 8 13-2c0 5-3 8-6 8s-6-2-7-6Z" fill="rgb(var(--hero-wave-stop-5))" />
           <path d="m33 9 3-6m-1 0h2" strokeLinecap="round" />
         </g>
-        <path d="M25 27h2v2h-2zm1 5h2v2h-2zm7-3h2v2h-2zm2 4h2v2h-2z" fill="rgb(var(--footer-earth-ocean))" opacity="0.65" />
+        <path d="M25 27h2v2h-2zm1 5h2v2h-2zm7-3h2v2h-2zm2 4h2v2h-2z" fill="rgb(var(--hero-wave-stop-2))" opacity="0.7" />
       </svg>
     </div>
     <canvas
@@ -331,8 +368,8 @@ export function FooterEarth() {
       <svg viewBox="0 0 720 200" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <pattern id="earth-static-dither" width="4" height="4" patternUnits="userSpaceOnUse">
-            <rect width="2" height="2" fill="rgb(var(--footer-earth-ocean))" />
-            <rect x="2" y="2" width="2" height="2" fill="rgb(var(--footer-earth-light))" />
+            <rect width="2" height="2" fill="rgb(var(--hero-wave-stop-2))" />
+            <rect x="2" y="2" width="2" height="2" fill="rgb(var(--hero-wave-stop-4))" />
           </pattern>
         </defs>
         <circle cx="360" cy="532" r="490" fill="url(#earth-static-dither)" />

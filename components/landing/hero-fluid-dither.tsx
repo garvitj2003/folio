@@ -36,22 +36,22 @@ function packRgb([r, g, b]: RgbTriplet): number {
     : ((r << 24) | (g << 16) | (b << 8) | 255) >>> 0;
 }
 
-// Matches --hero-wave-stop-1..5 in app/globals.css for light and dark themes,
-// avoiding getComputedStyle() forced style recalculation on mount.
+// Matches --hero-wave-stop-1..5 in app/globals.css for light and dark themes
+// (TV Girl blue-to-crimson palette), avoiding getComputedStyle() on mount.
 const LIGHT_PALETTE = new Uint32Array([
-  packRgb([30, 39, 54]),
-  packRgb([19, 54, 103]),
-  packRgb([35, 112, 190]),
-  packRgb([142, 196, 232]),
-  packRgb([216, 118, 82]),
+  packRgb([14, 20, 64]),
+  packRgb([22, 58, 182]),
+  packRgb([42, 114, 238]),
+  packRgb([184, 26, 86]),
+  packRgb([242, 44, 106]),
 ]);
 
 const DARK_PALETTE = new Uint32Array([
-  packRgb([28, 42, 66]),
-  packRgb([38, 88, 156]),
-  packRgb([84, 156, 232]),
-  packRgb([184, 224, 250]),
-  packRgb([235, 148, 104]),
+  packRgb([18, 28, 88]),
+  packRgb([32, 82, 212]),
+  packRgb([72, 136, 246]),
+  packRgb([208, 38, 98]),
+  packRgb([252, 78, 134]),
 ]);
 
 function readPackedPalette(): Uint32Array {
@@ -357,7 +357,6 @@ export function HeroFluidDither({ className }: { className?: string }) {
           const fc = fineGrid[fRow1 + fIx];
           const fd = fineGrid[fRow1 + fIx + 1];
           const voidFine = fa + (fb - fa) * fFx + (fc - fa) * fFy + (fa - fb - fc + fd) * fFx * fFy;
-
           const pocket = voidBroad * 0.66 + voidFine * 0.34;
 
           let logoCut = 0;
@@ -415,17 +414,24 @@ export function HeroFluidDither({ className }: { className?: string }) {
           if (!lit) continue;
 
           const bayerColor = BAYER_NORM[bayerColorRow + ((c + 1) & 3)];
-          const accentBase = spikeStrength > 0.36 ? (spikeStrength - 0.36) * 1.45 : 0;
+          const nx = c / colSpan;
+          const crimsonSweep =
+            Math.max(0, (nx - 0.22) * 0.55) + (voidBroad - 0.45) * 0.45;
+          const accentBase = spikeStrength > 0.28 ? (spikeStrength - 0.28) * 1.55 : 0;
           const accentChance =
             (accentBase > 0 ? accentBase * POW_135_LUT[(progress * 255) | 0] : 0) +
-            (distBelow > 0 && spikeStrength > 0.48 ? 0.32 : 0);
+            crimsonSweep * 0.34 * progress +
+            (distBelow > 0 && spikeStrength > 0.4 ? 0.42 : 0);
 
           let packedColor: number;
           if (accentChance > bayerColor) {
             packedColor = pal4;
           } else {
             let coolTone =
-              progress * 0.68 + (1 - pocket) * 0.22 + (voidBroad - 0.5) * 0.26;
+              progress * 0.62 +
+              (1 - pocket) * 0.2 +
+              (voidBroad - 0.5) * 0.24 +
+              crimsonSweep * 0.35;
             if (coolTone < 0) coolTone = 0;
             else if (coolTone > 1) coolTone = 1;
             const scaled = coolTone * 3;
